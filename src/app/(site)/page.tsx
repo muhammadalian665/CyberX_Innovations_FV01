@@ -13,6 +13,7 @@ import { Band } from "@/components/site/band";
 import { ContactCta } from "@/components/site/contact-cta";
 import { HeroPreview } from "@/components/site/hero-preview";
 import { SiteIcon, type SiteIconName } from "@/components/site/site-icon";
+import { OrganizationJsonLd } from "@/components/site/structured-data";
 import { domains } from "@/config/site";
 import { differentiators, hero, process, technologies } from "@/content/home";
 import { serviceAreas } from "@/content/services";
@@ -22,6 +23,7 @@ const whyIcons: SiteIconName[] = ["team", "shield", "document", "key"];
 export default function HomePage() {
   return (
     <>
+      <OrganizationJsonLd />
       <Hero />
       <Technologies />
       <Services />
