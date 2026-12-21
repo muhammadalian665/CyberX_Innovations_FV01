@@ -1,26 +1,19 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
-import { openPage, useFreshClientIp } from "./helpers";
-
-// The administrator created by `npm run db:seed` (CI sets these for its throwaway database).
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? "";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "";
-
-async function signIn(page: Page, email: string, password: string) {
-  const form = page.getByRole("form", { name: "Sign in" });
-  await form.getByRole("textbox", { name: /^Email/ }).fill(email);
-  await form.getByLabel(/^Password/).fill(password);
-  await form.getByRole("button", { name: "Sign in" }).click();
-}
+import { expect, test } from "@playwright/test";
+import {
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
+  HAS_ADMIN,
+  openPage,
+  submitSignIn as signIn,
+  setFreshClientIp,
+} from "./helpers";
 
 test.describe("CRM sign-in", () => {
-  test.skip(
-    !ADMIN_EMAIL || !ADMIN_PASSWORD,
-    "Needs SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD, seeded with npm run db:seed",
-  );
+  test.skip(!HAS_ADMIN, "Needs SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD, seeded with npm run db:seed");
 
   test.beforeEach(async ({ page }) => {
-    await useFreshClientIp(page);
+    await setFreshClientIp(page);
   });
 
   test("signed-out visitors are sent to the sign-in page", async ({ page }) => {
@@ -33,7 +26,7 @@ test.describe("CRM sign-in", () => {
     await openPage(page, "/admin/login");
     // An unknown email, so the real administrator's failed-attempt count is untouched.
     await signIn(page, `nobody-${Date.now()}@example.com`, "not the password at all");
-    await expect(page.getByText("Incorrect email or password.")).toBeVisible();
+    await expect(page.getByText("Incorrect email or password.")).toBeVisible({ timeout: 15_000 });
     await expect(page).toHaveURL(/\/admin\/login/);
   });
 

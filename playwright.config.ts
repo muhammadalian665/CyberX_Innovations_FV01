@@ -8,6 +8,12 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Every test drives the same local server and database. Beyond a few
+  // browsers at once the machine, not the app, becomes the bottleneck.
+  workers: process.env.CI ? undefined : 4,
+  // Server actions (sign-in hashing, database writes) need more than the default
+  // 5 s when a busy CI machine runs both projects in parallel.
+  expect: { timeout: 10_000 },
   reporter: process.env.CI ? "github" : "list",
   use: {
     baseURL: `http://localhost:${PORT}`,

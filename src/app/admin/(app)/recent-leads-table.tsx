@@ -1,6 +1,7 @@
 "use client";
 
 import { EmptyState } from "@astryxdesign/core/EmptyState";
+import { Link } from "@astryxdesign/core/Link";
 import { Table } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -27,7 +28,7 @@ export function RecentLeadsTable({ rows }: { rows: RecentLeadRow[] }) {
           header: "Name",
           renderCell: (row) => (
             <VStack gap={0.5}>
-              <Text weight="semibold">{row.name}</Text>
+              <Link href={`/admin/leads/${row.id}`}>{row.name}</Link>
               {row.company && (
                 <Text type="supporting" color="secondary">
                   {row.company}

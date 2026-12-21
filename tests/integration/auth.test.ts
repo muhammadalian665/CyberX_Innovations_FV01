@@ -16,6 +16,7 @@ const PASSWORD = "correct horse battery staple";
 let userId: string;
 
 beforeEach(async () => {
+  await db.note.deleteMany(); // notes block deleting their authors
   await db.session.deleteMany();
   await db.auditLog.deleteMany();
   await db.user.deleteMany();

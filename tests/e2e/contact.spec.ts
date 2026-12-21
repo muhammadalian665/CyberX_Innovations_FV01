@@ -1,32 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import mariadb from "mariadb";
-import { openPage, useFreshClientIp } from "./helpers";
+import { dbQuery, openPage, setFreshClientIp } from "./helpers";
 
 /** Reads the leads stored for an email straight from the app's database. */
-async function leadsFor(email: string): Promise<Array<Record<string, unknown>>> {
-  const url = new URL(process.env.DATABASE_URL ?? "");
-  const conn = await mariadb.createConnection({
-    host: url.hostname,
-    port: Number(url.port || 3306),
-    user: decodeURIComponent(url.username),
-    password: decodeURIComponent(url.password),
-    database: url.pathname.slice(1),
-  });
-  try {
-    const rows: Array<Record<string, unknown>> = await conn.query(
-      "SELECT status, source, domain, company FROM leads WHERE email = ?",
-      [email],
-    );
-    return rows.map((r) => ({ ...r }));
-  } finally {
-    await conn.end();
-  }
-}
+const leadsFor = (email: string) =>
+  dbQuery("SELECT status, source, domain, company FROM leads WHERE email = ?", [email]);
 
 test.describe("contact form", () => {
   test.beforeEach(async ({ page }) => {
-    await useFreshClientIp(page);
+    await setFreshClientIp(page);
     await openPage(page, "/contact");
     // The submit button turns on once the form is interactive.
     await expect(page.getByRole("button", { name: "Send enquiry" })).toBeEnabled();

@@ -8,18 +8,17 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { GlobeAltIcon, HomeIcon } from "@heroicons/react/24/outline";
-import { ROLE_LABELS } from "@/lib/rbac";
+import { GlobeAltIcon, HomeIcon, InboxIcon } from "@heroicons/react/24/outline";
+import { can, ROLE_LABELS } from "@/lib/rbac";
 import type { SessionUser } from "@/modules/auth/session";
 import { logout } from "./actions";
 
 /**
- * CRM side navigation. The links render immediately; the signed-in user
- * streams into the footer once the session has been read.
+ * CRM side navigation. The frame renders immediately; the items that depend
+ * on the current URL or the signed-in user stream in behind Suspense, since
+ * neither is known when the page shell is prerendered.
  */
 export function CrmNav({ userPromise }: { userPromise: Promise<SessionUser | null> }) {
-  const pathname = usePathname();
-
   return (
     <SideNav
       header={<SideNavHeading heading="CyberX CRM" headingHref="/admin" />}
@@ -30,12 +29,30 @@ export function CrmNav({ userPromise }: { userPromise: Promise<SessionUser | nul
       }
     >
       <SideNavSection title="Workspace" isHeaderHidden>
-        <SideNavItem label="Dashboard" href="/admin" icon={HomeIcon} isSelected={pathname === "/admin"} />
+        <Suspense fallback={<SideNavItem label="Dashboard" href="/admin" icon={HomeIcon} />}>
+          <WorkspaceItems userPromise={userPromise} />
+        </Suspense>
       </SideNavSection>
       <SideNavSection title="Website">
         <SideNavItem label="View website" href="/" icon={GlobeAltIcon} />
       </SideNavSection>
     </SideNav>
+  );
+}
+
+/** Sections appear only for roles that may open them. The pages check access again on the server. */
+function WorkspaceItems({ userPromise }: { userPromise: Promise<SessionUser | null> }) {
+  const pathname = usePathname();
+  const user = use(userPromise);
+  const isIn = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  return (
+    <>
+      <SideNavItem label="Dashboard" href="/admin" icon={HomeIcon} isSelected={pathname === "/admin"} />
+      {user && can(user.role, "lead.view") && (
+        <SideNavItem label="Leads" href="/admin/leads" icon={InboxIcon} isSelected={isIn("/admin/leads")} />
+      )}
+    </>
   );
 }
 

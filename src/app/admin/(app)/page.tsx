@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { Card } from "@astryxdesign/core/Card";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Link } from "@astryxdesign/core/Link";
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -35,7 +37,7 @@ async function Overview() {
     );
   }
 
-  const { byStatus, lastSevenDays, recent } = await getLeadOverview();
+  const { byStatus, lastSevenDays, recent } = await getLeadOverview(user);
   const tiles = [
     { label: "New leads", value: byStatus.NEW, hint: "Waiting for a first reply" },
     {
@@ -68,7 +70,10 @@ async function Overview() {
         ))}
       </Grid>
       <VStack gap={3}>
-        <Heading level={2}>Recent enquiries</Heading>
+        <HStack gap={3} hAlign="between" vAlign="center">
+          <Heading level={2}>Recent enquiries</Heading>
+          <Link href="/admin/leads">View all leads</Link>
+        </HStack>
         <Card padding={0}>
           <RecentLeadsTable
             rows={recent.map((l) => ({
