@@ -5,16 +5,17 @@ import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
-import { Link } from "@astryxdesign/core/Link";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Band } from "@/components/site/band";
+import { ContactCta } from "@/components/site/contact-cta";
 import { HeroPreview } from "@/components/site/hero-preview";
 import { SiteIcon, type SiteIconName } from "@/components/site/site-icon";
 import { domains } from "@/config/site";
-import { differentiators, domainBands, hero, process, technologies } from "@/content/home";
+import { differentiators, hero, process, technologies } from "@/content/home";
+import { serviceAreas } from "@/content/services";
 
 const whyIcons: SiteIconName[] = ["team", "shield", "document", "key"];
 
@@ -91,28 +92,32 @@ function Services() {
           </Text>
         </VStack>
         <Grid columns={{ minWidth: 300, max: 3, repeat: "fit" }} gap={4}>
-          {domainBands.map((band, i) => (
+          {serviceAreas.map((area) => (
             <ClickableCard
-              key={band.slug}
-              label={`${domains[i].name} services`}
-              href={`/services/${band.slug}`}
+              key={area.slug}
+              label={`${area.name} services`}
+              href={`/services/${area.slug}`}
               padding={6}
               elevation="low"
             >
               <VStack gap={4}>
-                <SiteIcon name={band.slug} size="lg" />
+                <SiteIcon name={area.slug} size="lg" />
                 <VStack gap={2}>
-                  <Heading level={3}>{domains[i].name}</Heading>
-                  <Text color="secondary">{band.body}</Text>
+                  <Heading level={3}>{area.name}</Heading>
+                  <Text color="secondary">{area.summary}</Text>
                 </VStack>
                 <Divider />
                 <List density="compact" edge="flush">
-                  {band.services.slice(0, 5).map((s) => (
-                    <ListItem key={s} label={s} startContent={<SiteIcon name="check" size="sm" />} />
+                  {area.offerings.slice(0, 5).map((o) => (
+                    <ListItem
+                      key={o.title}
+                      label={o.title}
+                      startContent={<SiteIcon name="check" size="sm" />}
+                    />
                   ))}
                 </List>
                 <Text color="accent" weight="semibold">
-                  Explore {domains[i].name.toLowerCase()} →
+                  Explore {area.name.toLowerCase()} →
                 </Text>
               </VStack>
             </ClickableCard>
@@ -137,8 +142,8 @@ function WhyUs() {
             </Heading>
           </VStack>
           <Text type="large" color="secondary">
-            Most businesses hire a developer, a sales consultant and a marketing agency separately, then spend months
-            getting them to agree. We bring all three under one roof.
+            Most businesses hire a developer, a sales consultant and a marketing agency separately, then spend
+            months getting them to agree. We bring all three under one roof.
           </Text>
         </Grid>
         <Grid columns={{ minWidth: 240, max: 4, repeat: "fit" }} gap={4}>
@@ -183,29 +188,6 @@ function Process() {
           ))}
         </Grid>
       </VStack>
-    </Band>
-  );
-}
-
-function ContactCta() {
-  return (
-    <Band>
-      <Card variant="blue" padding={10} elevation="high">
-        <Grid columns={{ minWidth: 320, max: 2, repeat: "fit" }} gap={6} align="center">
-          <VStack gap={3}>
-            <Heading level={2} type="display-2">
-              Tell us what you&apos;re working on
-            </Heading>
-            <Text type="large" color="secondary">
-              Share a few details about your project and we&apos;ll get back to you with next steps.
-            </Text>
-          </VStack>
-          <HStack gap={3} wrap="wrap" justify="end">
-            <Button href="/contact" label="Start a project" variant="primary" size="lg" />
-            <Link href="/services">Browse services</Link>
-          </HStack>
-        </Grid>
-      </Card>
     </Band>
   );
 }

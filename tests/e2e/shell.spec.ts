@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { openPage } from "./helpers";
 
 test.describe("site shell", () => {
   test("home renders navigation, hero and footer", async ({ page }) => {
@@ -27,7 +28,14 @@ test.describe("site shell", () => {
     await page.goto("/");
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
     const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-    expect(serious, JSON.stringify(serious.map((v) => ({ id: v.id, nodes: v.nodes.length })), null, 2)).toEqual([]);
+    expect(
+      serious,
+      JSON.stringify(
+        serious.map((v) => ({ id: v.id, nodes: v.nodes.length })),
+        null,
+        2,
+      ),
+    ).toEqual([]);
   });
 });
 
@@ -35,8 +43,11 @@ test.describe("mobile navigation", () => {
   test.skip(({ isMobile }) => !isMobile, "mobile only");
 
   test("menu button opens the drawer with every section", async ({ page }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: /menu|navigation/i }).first().click();
+    await openPage(page, "/");
+    await page
+      .getByRole("button", { name: /menu|navigation/i })
+      .first()
+      .click();
     for (const label of ["Services", "Work", "About", "Contact"]) {
       await expect(page.getByRole("dialog").getByText(label, { exact: true }).first()).toBeVisible();
     }

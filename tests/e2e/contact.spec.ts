@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import mariadb from "mariadb";
+import { openPage } from "./helpers";
 
 /** Each test posts from its own address, so the hourly per-IP limit never couples test runs. */
 async function useFreshClientIp(page: Page) {
@@ -32,11 +33,9 @@ async function leadsFor(email: string): Promise<Array<Record<string, unknown>>> 
 test.describe("contact form", () => {
   test.beforeEach(async ({ page }) => {
     await useFreshClientIp(page);
-    await page.goto("/contact");
+    await openPage(page, "/contact");
     // The submit button turns on once the form is interactive.
     await expect(page.getByRole("button", { name: "Send enquiry" })).toBeEnabled();
-    // A late web-font swap shifts the layout and can move a field out from under a click.
-    await page.evaluate(() => document.fonts.ready);
   });
 
   test("flags every missing required field", async ({ page }) => {

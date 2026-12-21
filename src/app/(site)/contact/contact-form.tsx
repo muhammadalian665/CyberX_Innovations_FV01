@@ -11,7 +11,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { site } from "@/config/site";
+import { domains, site } from "@/config/site";
 import { BUDGET_OPTIONS, DOMAIN_OPTIONS, contactSchema, fieldErrors } from "@/modules/leads/contact-schema";
 import { submitContact } from "./actions";
 
@@ -49,8 +49,14 @@ const useIsHydrated = () =>
     () => false,
   );
 
-export function ContactForm({ initialDomain }: { initialDomain?: string }) {
-  const [fields, setFields] = useState<Fields>({ ...EMPTY, domain: initialDomain ?? "" });
+// The practice a visitor came from (/contact?service=marketing), read once the form is interactive.
+const readServiceParam = () => new URLSearchParams(window.location.search).get("service");
+const useServiceFromUrl = () => useSyncExternalStore(subscribeToNothing, readServiceParam, () => null);
+
+export function ContactForm() {
+  const [fields, setFields] = useState<Fields>(EMPTY);
+  const serviceParam = useServiceFromUrl();
+  const domain = fields.domain || (domains.find((d) => d.slug === serviceParam)?.key ?? "");
   const [errors, setErrors] = useState<Record<string, string[]>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -83,6 +89,7 @@ export function ContactForm({ initialDomain }: { initialDomain?: string }) {
     setFormError(null);
     const payload = {
       ...fields,
+      domain,
       budget: fields.budget || undefined,
       website: honeypot,
       startedAt: startedAt.current || Date.now(),
@@ -166,7 +173,7 @@ export function ContactForm({ initialDomain }: { initialDomain?: string }) {
           <Selector
             label="Service needed"
             options={domainOptions}
-            value={fields.domain || undefined}
+            value={domain || undefined}
             onChange={(v) => set("domain")(v ?? "")}
             isRequired
             status={status("domain")}

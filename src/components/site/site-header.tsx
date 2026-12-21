@@ -12,7 +12,7 @@ import {
   TopNavMegaMenu,
   TopNavMegaMenuItem,
 } from "@astryxdesign/core/TopNav";
-import { ChartBarIcon, CodeBracketIcon, MegaphoneIcon } from "@heroicons/react/24/outline";
+import { ChartBarIcon, CodeBracketIcon, MegaphoneIcon, Squares2X2Icon } from "@heroicons/react/24/outline";
 import { domains } from "@/config/site";
 import logoWhite from "../../../public/brand/logo-white.png";
 
@@ -62,6 +62,12 @@ export function SiteHeader() {
                           href={`/services/${d.slug}`}
                         />
                       ))}
+                      <TopNavMegaMenuItem
+                        title="All services"
+                        description="Compare the three practices side by side"
+                        icon={<Squares2X2Icon />}
+                        href="/services"
+                      />
                     </>
                   }
                 />

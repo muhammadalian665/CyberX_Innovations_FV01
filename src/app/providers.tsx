@@ -1,7 +1,7 @@
 "use client";
 
 import NextLink from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { LinkProvider } from "@astryxdesign/core/Link";
 import { Theme } from "@astryxdesign/core/theme";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -9,6 +9,12 @@ import { defaultThemeSlug, themes } from "@/astryx-themes";
 
 /** App-wide providers: the CyberX theme in dark mode, and Next.js routing for every Astryx link. */
 export function Providers({ children }: { children: ReactNode }) {
+  // Parent effects run after every child's, so this marks the moment the whole page is interactive.
+  // End-to-end tests wait for it before clicking controls that need JavaScript.
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = "true";
+  }, []);
+
   return (
     <Theme theme={themes[defaultThemeSlug]} mode="dark">
       <LinkProvider component={NextLink}>
