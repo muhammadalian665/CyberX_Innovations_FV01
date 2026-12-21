@@ -1,0 +1,42 @@
+# dependencies
+node_modules/
+.pnp*
+
+# builds
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# env & secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# database dumps / backups
+*.sql
+*.sql.gz
+*.dump
+backups/
+
+# uploads (runtime, stored outside git)
+storage/
+uploads/
+
+# tests
+coverage/
+playwright-report/
+test-results/
+
+# logs & OS
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
