@@ -26,7 +26,13 @@ describe("contactSchema", () => {
   });
 
   it("rejects missing required fields with field-level messages", () => {
-    const r = contactSchema.safeParse({ ...valid, name: "", email: "nope", message: "short", domain: undefined });
+    const r = contactSchema.safeParse({
+      ...valid,
+      name: "",
+      email: "nope",
+      message: "short",
+      domain: undefined,
+    });
     expect(r.success).toBe(false);
     const f = fieldErrors(r.error!);
     expect(Object.keys(f).sort()).toEqual(["domain", "email", "message", "name"]);

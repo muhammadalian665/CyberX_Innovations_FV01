@@ -24,9 +24,30 @@ export const domains: ReadonlyArray<{
   short: string;
   accent: string;
 }> = [
-  { key: "DEVELOPMENT", slug: "development", index: "01", name: "Development", short: "Build", accent: "var(--color-blue-400)" },
-  { key: "GROWTH_SALES", slug: "growth-sales", index: "02", name: "Growth & Sales", short: "Grow", accent: "var(--color-signal-lime)" },
-  { key: "MARKETING", slug: "marketing", index: "03", name: "Marketing", short: "Reach", accent: "var(--color-signal-coral)" },
+  {
+    key: "DEVELOPMENT",
+    slug: "development",
+    index: "01",
+    name: "Development",
+    short: "Build",
+    accent: "var(--color-blue-400)",
+  },
+  {
+    key: "GROWTH_SALES",
+    slug: "growth-sales",
+    index: "02",
+    name: "Growth & Sales",
+    short: "Grow",
+    accent: "var(--color-signal-lime)",
+  },
+  {
+    key: "MARKETING",
+    slug: "marketing",
+    index: "03",
+    name: "Marketing",
+    short: "Reach",
+    accent: "var(--color-signal-coral)",
+  },
 ];
 
 export const mainNav = [

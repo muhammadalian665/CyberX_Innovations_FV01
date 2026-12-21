@@ -24,7 +24,12 @@ export function Band({
   dividers?: Array<"top" | "bottom">;
 }) {
   const band = (
-    <Section variant={tone === "light" ? "section" : variant} paddingBlock={padding} paddingInline={0} dividers={dividers}>
+    <Section
+      variant={tone === "light" ? "section" : variant}
+      paddingBlock={padding}
+      paddingInline={0}
+      dividers={dividers}
+    >
       <Layout
         height="auto"
         contentWidth={1200}

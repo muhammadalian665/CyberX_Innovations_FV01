@@ -8,7 +8,10 @@ import { z } from "zod";
  */
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  DATABASE_URL: z.string().url().refine((v) => v.startsWith("mysql://"), "must be a mysql:// URL"),
+  DATABASE_URL: z
+    .string()
+    .url()
+    .refine((v) => v.startsWith("mysql://"), "must be a mysql:// URL"),
   APP_URL: z.string().url().default("http://localhost:3000"),
   SESSION_SECRET: z.string().min(32, "must be at least 32 characters"),
   // Reverse proxies between the visitor and the app; decides which X-Forwarded-For entry is trusted.

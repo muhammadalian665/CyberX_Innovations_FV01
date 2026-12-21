@@ -17,7 +17,12 @@ export const BUDGET_OPTIONS = [
   "Not sure yet",
 ] as const;
 
-const FREE_EMAIL_DOMAINS = new Set(["mailinator.com", "tempmail.com", "10minutemail.com", "guerrillamail.com"]);
+const FREE_EMAIL_DOMAINS = new Set([
+  "mailinator.com",
+  "tempmail.com",
+  "10minutemail.com",
+  "guerrillamail.com",
+]);
 
 export const contactSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(120),

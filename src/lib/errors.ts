@@ -1,12 +1,6 @@
 /** Errors the app expects. `message` is safe to show to users. */
 export type AppErrorCode =
-  | "VALIDATION"
-  | "UNAUTHENTICATED"
-  | "FORBIDDEN"
-  | "NOT_FOUND"
-  | "CONFLICT"
-  | "RATE_LIMITED"
-  | "INTERNAL";
+  "VALIDATION" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "RATE_LIMITED" | "INTERNAL";
 
 const STATUS: Record<AppErrorCode, number> = {
   VALIDATION: 400,

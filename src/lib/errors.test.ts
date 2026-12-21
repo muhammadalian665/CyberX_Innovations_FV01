@@ -4,7 +4,12 @@ import { AppError, toActionError } from "./errors";
 describe("toActionError", () => {
   it("passes AppError details through", () => {
     const r = toActionError(new AppError("VALIDATION", "Bad input", { email: ["Invalid"] }));
-    expect(r).toEqual({ ok: false, code: "VALIDATION", message: "Bad input", fields: { email: ["Invalid"] } });
+    expect(r).toEqual({
+      ok: false,
+      code: "VALIDATION",
+      message: "Bad input",
+      fields: { email: ["Invalid"] },
+    });
   });
 
   it("hides unknown error details", () => {

@@ -3,3 +3,7 @@ node_modules
 coverage
 package-lock.json
 brand
+# generated code: rebuilt by its tools, never hand-formatted
+src/generated
+src/astryx-themes.ts
+src/themes/*/cyberx.*

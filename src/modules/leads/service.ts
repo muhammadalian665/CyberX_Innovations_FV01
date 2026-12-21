@@ -55,7 +55,9 @@ export async function createWebsiteLead(data: ContactData): Promise<CreatedLead>
   logger.info("lead.created", { leadId: lead.id, source: "WEBSITE" });
 
   // Fire and forget: alerts must never fail or delay the visitor's submission.
-  void sendNewLeadAlert(lead.id, data).catch((err) => logger.error("lead.alert_failed", err, { leadId: lead.id }));
+  void sendNewLeadAlert(lead.id, data).catch((err) =>
+    logger.error("lead.alert_failed", err, { leadId: lead.id }),
+  );
 
   return { id: lead.id, duplicate: false };
 }
