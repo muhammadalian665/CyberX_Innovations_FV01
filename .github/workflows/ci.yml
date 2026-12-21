@@ -13,9 +13,20 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      # Throwaway database for tests. MariaDB, as on Hostinger shared hosting.
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+          MARIADB_DATABASE: cyberx_ci
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=24
     env:
-      # Placeholder values so env validation passes during build; no real secrets.
-      DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/cyberx_ci
+      # CI-only values for the service container above; no real secrets.
+      DATABASE_URL: mysql://root:ci-root@127.0.0.1:3306/cyberx_ci
       SESSION_SECRET: ci-only-secret-not-used-in-production-000000
       APP_URL: http://localhost:3000
     steps:
@@ -28,14 +39,26 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test
+      - run: npm run test:integration
       - run: npm run build
 
   e2e:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: check
+    services:
+      # Throwaway database for tests. MariaDB, as on Hostinger shared hosting.
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci-root
+          MARIADB_DATABASE: cyberx_ci
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=24
     env:
-      DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/cyberx_ci
+      DATABASE_URL: mysql://root:ci-root@127.0.0.1:3306/cyberx_ci
       SESSION_SECRET: ci-only-secret-not-used-in-production-000000
       APP_URL: http://localhost:3100
     steps:
@@ -45,6 +68,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - run: npx prisma migrate deploy
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e

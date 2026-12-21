@@ -11,7 +11,12 @@
     "test": "vitest run",
     "format": "prettier --write .",
     "check": "npm run lint && npm run typecheck && npm run test",
-    "test:e2e": "playwright test"
+    "postinstall": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "test:e2e": "playwright test",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
     "@astryxdesign/core": "0.7.32",
@@ -41,6 +46,7 @@
     "dotenv": "^18.0.10",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "mariadb": "3.5.4",
     "prettier": "^3.10.3",
     "prisma": "^7.10.1",
     "tailwindcss": "4.3.3",

@@ -22,6 +22,8 @@ next-env.d.ts
 *.sql.gz
 *.dump
 backups/
+# ...but schema migrations are source code and must be committed
+!prisma/migrations/*/migration.sql
 
 # uploads (runtime, stored outside git)
 storage/
