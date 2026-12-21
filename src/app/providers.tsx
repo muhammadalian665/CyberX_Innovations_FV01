@@ -1,0 +1,29 @@
+"use client";
+
+import NextLink from "next/link";
+import type { ReactNode } from "react";
+import { LinkProvider } from "@astryxdesign/core/Link";
+import { Theme } from "@astryxdesign/core/theme";
+import { VStack } from "@astryxdesign/core/VStack";
+import { defaultThemeSlug, themes } from "@/astryx-themes";
+
+/** App-wide providers: the CyberX theme in dark mode, and Next.js routing for every Astryx link. */
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <Theme theme={themes[defaultThemeSlug]} mode="dark">
+      <LinkProvider component={NextLink}>
+        {/* Paints the theme's page colour behind everything, including content outside AppShell. */}
+        <VStack className="min-h-dvh bg-body text-primary">{children}</VStack>
+      </LinkProvider>
+    </Theme>
+  );
+}
+
+/** A light-mode region inside the dark site, used for editorial bands. */
+export function LightTheme({ children }: { children: ReactNode }) {
+  return (
+    <Theme theme={themes[defaultThemeSlug]} mode="light">
+      {children}
+    </Theme>
+  );
+}

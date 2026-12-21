@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated code
+    "src/generated/**",
+    "src/themes/*/cyberx.*",
+    "src/themes/**/*.doc.mjs",
+    "src/astryx-themes.ts",
   ]),
 ]);
 

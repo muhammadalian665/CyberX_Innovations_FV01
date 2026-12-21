@@ -40,3 +40,9 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# generated Prisma client
+src/generated/
+
+# local helper scripts
+scripts/.*.tmp.mjs
