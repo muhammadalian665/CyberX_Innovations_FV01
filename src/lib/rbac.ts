@@ -6,6 +6,14 @@
 export const ROLES = ["SUPER_ADMIN", "ADMIN", "SALES_MANAGER", "PROJECT_MANAGER", "TEAM_MEMBER"] as const;
 export type Role = (typeof ROLES)[number];
 
+export const ROLE_LABELS: Record<Role, string> = {
+  SUPER_ADMIN: "Super admin",
+  ADMIN: "Admin",
+  SALES_MANAGER: "Sales manager",
+  PROJECT_MANAGER: "Project manager",
+  TEAM_MEMBER: "Team member",
+};
+
 export const PERMISSIONS = [
   "dashboard.view",
   "lead.view",

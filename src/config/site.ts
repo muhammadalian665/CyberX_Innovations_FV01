@@ -12,6 +12,8 @@ export const site = {
     "CyberX Innovations builds custom software, drives sales growth and runs performance marketing for businesses that want technology and commercial results working together.",
   // EDITABLE PLACEHOLDER: replace with the real public contact email once the mailbox exists.
   contactEmail: "hello@cyberxinnovations.tech",
+  // EDITABLE: the team's time zone, used for dates shown in the CRM.
+  timeZone: "Asia/Karachi",
 } as const;
 
 export type DomainSlug = "development" | "growth-sales" | "marketing";

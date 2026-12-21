@@ -10,3 +10,9 @@ export async function openPage(page: Page, path: string) {
   await page.evaluate(() => document.fonts.ready);
   return response;
 }
+
+/** Gives a test its own client address, so per-IP rate limits never couple tests or runs. */
+export async function useFreshClientIp(page: Page) {
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `203.${octet()}.${octet()}.${octet()}` });
+}

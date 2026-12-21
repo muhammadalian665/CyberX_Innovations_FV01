@@ -61,6 +61,9 @@ jobs:
       DATABASE_URL: mysql://root:ci-root@127.0.0.1:3306/cyberx_ci
       SESSION_SECRET: ci-only-secret-not-used-in-production-000000
       APP_URL: http://localhost:3100
+      # Throwaway administrator for the CI database only.
+      SEED_ADMIN_EMAIL: e2e-admin@example.com
+      SEED_ADMIN_PASSWORD: ci-only-admin-password-not-real
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -69,6 +72,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prisma migrate deploy
+      - run: npm run db:seed
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run test:e2e

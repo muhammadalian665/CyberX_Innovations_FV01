@@ -1,13 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import mariadb from "mariadb";
-import { openPage } from "./helpers";
-
-/** Each test posts from its own address, so the hourly per-IP limit never couples test runs. */
-async function useFreshClientIp(page: Page) {
-  const octet = () => Math.floor(Math.random() * 254) + 1;
-  await page.setExtraHTTPHeaders({ "x-forwarded-for": `203.${octet()}.${octet()}.${octet()}` });
-}
+import { openPage, useFreshClientIp } from "./helpers";
 
 /** Reads the leads stored for an email straight from the app's database. */
 async function leadsFor(email: string): Promise<Array<Record<string, unknown>>> {
