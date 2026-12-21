@@ -71,7 +71,6 @@ export function SiteHeader() {
                     </>
                   }
                 />
-                <TopNavItem label="Work" href="/work" isSelected={isActive("/work")} />
                 <TopNavItem label="About" href="/about" isSelected={isActive("/about")} />
                 <TopNavItem label="Contact" href="/contact" isSelected={isActive("/contact")} />
               </>

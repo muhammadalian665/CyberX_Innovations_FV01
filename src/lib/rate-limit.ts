@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { db } from "./db";
 import { env } from "./env";
+import { logger } from "./logger";
 
 /**
  * Fixed-window rate limiter stored in MySQL (the hosting has no Redis).
@@ -32,10 +33,17 @@ export async function hitRateLimit(
     if ((err as { code?: string }).code !== "P2002") throw err;
     row = await upsert();
   }
+
+  // Shared hosting has no cron worth relying on, so expired windows are cleared
+  // as a side effect of roughly one call in fifty, without delaying the caller.
+  if (Math.random() < 1 / 50) {
+    void pruneRateLimits().catch((err) => logger.error("rate_limit.prune_failed", err));
+  }
+
   return { allowed: row.count <= limit, remaining: Math.max(0, limit - row.count), retryAfterMs };
 }
 
-/** Removes windows older than `olderThanMs`. Called from a scheduled job. */
+/** Removes windows older than `olderThanMs` (a day by default). */
 export async function pruneRateLimits(olderThanMs = 24 * 60 * 60 * 1000) {
   const { count } = await db.rateLimitHit.deleteMany({
     where: { windowStart: { lt: new Date(Date.now() - olderThanMs) } },

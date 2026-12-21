@@ -199,13 +199,17 @@ export function ContactForm() {
           status={status("message")}
         />
 
-        <CheckboxInput
-          label="I agree that CyberX Innovations may store these details to reply to my enquiry."
-          description="See our privacy policy for how we handle your data."
-          value={fields.consent}
-          onChange={(v) => set("consent")(v)}
-          status={status("consent")}
-        />
+        <VStack gap={1}>
+          <CheckboxInput
+            label="I agree that CyberX Innovations may store these details to reply to my enquiry."
+            value={fields.consent}
+            onChange={(v) => set("consent")(v)}
+            status={status("consent")}
+          />
+          <Text type="supporting" color="secondary">
+            Read how we handle your data in our <Link href="/privacy">privacy policy</Link>.
+          </Text>
+        </VStack>
 
         {/* Honeypot for bots: hidden from people and assistive technology. */}
         <input

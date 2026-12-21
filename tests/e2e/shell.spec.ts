@@ -48,7 +48,7 @@ test.describe("mobile navigation", () => {
       .getByRole("button", { name: /menu|navigation/i })
       .first()
       .click();
-    for (const label of ["Services", "Work", "About", "Contact"]) {
+    for (const label of ["Services", "About", "Contact"]) {
       await expect(page.getByRole("dialog").getByText(label, { exact: true }).first()).toBeVisible();
     }
   });

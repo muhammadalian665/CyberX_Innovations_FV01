@@ -54,6 +54,5 @@ export const domains: ReadonlyArray<{
 
 export const mainNav = [
   { href: "/services", label: "Services" },
-  { href: "/work", label: "Work" },
   { href: "/about", label: "About" },
 ] as const;
