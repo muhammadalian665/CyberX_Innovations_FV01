@@ -81,3 +81,21 @@ export const process = [
   { title: "Launch", body: "Release with monitoring, training and handover documentation." },
   { title: "Support", body: "Ongoing maintenance, reporting and improvement once you're live." },
 ];
+
+/** Tools and platforms the team works with (capabilities, not partnerships). Editable. */
+export const technologies = [
+  "Next.js",
+  "React",
+  "Node.js",
+  "TypeScript",
+  "Laravel",
+  "MySQL",
+  "PostgreSQL",
+  "REST & GraphQL APIs",
+  "AWS",
+  "Shopify",
+  "HubSpot",
+  "Google Ads",
+  "Meta Ads",
+  "Google Analytics 4",
+];
