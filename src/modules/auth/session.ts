@@ -68,8 +68,13 @@ export async function deleteSession(token: string): Promise<void> {
   await db.session.deleteMany({ where: { tokenHash: hashToken(token) } });
 }
 
-/** Signs a user out everywhere, e.g. after a password change or deactivation. */
-export async function deleteUserSessions(userId: string): Promise<number> {
-  const { count } = await db.session.deleteMany({ where: { userId } });
+/**
+ * Signs a user out everywhere, e.g. after a password change or deactivation.
+ * Pass the current token to keep the session that made the change.
+ */
+export async function deleteUserSessions(userId: string, exceptToken?: string): Promise<number> {
+  const { count } = await db.session.deleteMany({
+    where: { userId, ...(exceptToken ? { tokenHash: { not: hashToken(exceptToken) } } : {}) },
+  });
   return count;
 }

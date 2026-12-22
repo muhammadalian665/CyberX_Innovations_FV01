@@ -40,6 +40,7 @@ model User {
   activities     Activity[]
   notes          Note[]
   auditLogs      AuditLog[]
+  tokens         UserToken[]
 
   @@index([role, isActive])
   @@map("users")
@@ -59,6 +60,30 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+enum TokenPurpose {
+  INVITE
+  PASSWORD_RESET
+}
+
+/// One-time links to set a password (new team members) or reset it.
+/// Only a SHA-256 of the token is stored; the link itself is shown once.
+model UserToken {
+  id          String       @id @default(cuid())
+  userId      String
+  purpose     TokenPurpose
+  tokenHash   String       @unique @db.Char(64)
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdById String?
+  createdAt   DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+  @@map("user_tokens")
 }
 
 // ───────────────────────────── CRM ─────────────────────────────

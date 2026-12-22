@@ -9,7 +9,7 @@ import { hash, verify, type Options } from "@node-rs/argon2";
 const ARGON2ID = 2 as NonNullable<Options["algorithm"]>;
 const OPTIONS: Options = { algorithm: ARGON2ID, memoryCost: 19_456, timeCost: 2, parallelism: 1 };
 
-export const MIN_PASSWORD_LENGTH = 12;
+export { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "./password-policy";
 
 export function hashPassword(password: string): Promise<string> {
   return hash(password, OPTIONS);

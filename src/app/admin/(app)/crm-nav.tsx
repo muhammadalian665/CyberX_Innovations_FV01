@@ -8,7 +8,8 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdesign/core/SideNav";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { GlobeAltIcon, HomeIcon, InboxIcon } from "@heroicons/react/24/outline";
+import { GlobeAltIcon, HomeIcon, InboxIcon, UserGroupIcon } from "@heroicons/react/24/outline";
+import { Link } from "@astryxdesign/core/Link";
 import { can, ROLE_LABELS } from "@/lib/rbac";
 import type { SessionUser } from "@/modules/auth/session";
 import { logout } from "./actions";
@@ -52,6 +53,9 @@ function WorkspaceItems({ userPromise }: { userPromise: Promise<SessionUser | nu
       {user && can(user.role, "lead.view") && (
         <SideNavItem label="Leads" href="/admin/leads" icon={InboxIcon} isSelected={isIn("/admin/leads")} />
       )}
+      {user && can(user.role, "user.manage") && (
+        <SideNavItem label="Team" href="/admin/team" icon={UserGroupIcon} isSelected={isIn("/admin/team")} />
+      )}
     </>
   );
 }
@@ -67,7 +71,7 @@ function SignedInUser({ userPromise }: { userPromise: Promise<SessionUser | null
         <VStack gap={0.5}>
           <Text weight="semibold">{user.name}</Text>
           <Text type="supporting" color="secondary">
-            {ROLE_LABELS[user.role]}
+            {ROLE_LABELS[user.role]} · <Link href="/admin/account">Your account</Link>
           </Text>
         </VStack>
       </HStack>

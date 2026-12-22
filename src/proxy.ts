@@ -10,7 +10,8 @@ export function proxy(request: NextRequest) {
   if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     // Optimistic check only: without a session cookie, go straight to sign-in.
     // The session itself is verified against the database by every page and action.
-    if (pathname !== "/admin/login" && !request.cookies.has(SESSION_COOKIE)) {
+    const isPublic = pathname === "/admin/login" || pathname === "/admin/set-password";
+    if (!isPublic && !request.cookies.has(SESSION_COOKIE)) {
       const login = new URL("/admin/login", request.url);
       login.searchParams.set("next", pathname + search);
       return NextResponse.redirect(login);

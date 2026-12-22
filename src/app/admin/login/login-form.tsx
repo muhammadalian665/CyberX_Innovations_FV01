@@ -11,6 +11,9 @@ import { login, type LoginState } from "./actions";
 const subscribeToNothing = () => () => {};
 const readNext = () => new URLSearchParams(window.location.search).get("next") ?? "";
 const useNextParam = () => useSyncExternalStore(subscribeToNothing, readNext, () => "");
+// Set by the set-password page after a new password has been saved.
+const readPasswordSet = () => new URLSearchParams(window.location.search).get("password") === "set";
+const usePasswordJustSet = () => useSyncExternalStore(subscribeToNothing, readPasswordSet, () => false);
 
 /**
  * Posts straight to the server action, so it also works before JavaScript
@@ -21,10 +24,14 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const next = useNextParam();
+  const passwordJustSet = usePasswordJustSet();
 
   return (
     <form action={formAction} aria-label="Sign in">
       <VStack gap={4}>
+        {passwordJustSet && !state?.error && (
+          <Banner status="success" title="Your password is set. Sign in with it below." />
+        )}
         {state?.error && <Banner status="error" title={state.error} />}
         <TextInput
           label="Email"

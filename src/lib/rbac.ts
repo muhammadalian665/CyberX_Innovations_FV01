@@ -14,6 +14,15 @@ export const ROLE_LABELS: Record<Role, string> = {
   TEAM_MEMBER: "Team member",
 };
 
+/** What each role is for, shown when choosing one. Keep in step with the matrix below. */
+export const ROLE_DESCRIPTIONS: Record<Role, string> = {
+  SUPER_ADMIN: "Everything, including settings and other super admins",
+  ADMIN: "Everything except settings",
+  SALES_MANAGER: "Leads, clients, deals and reports",
+  PROJECT_MANAGER: "Clients, projects and tasks",
+  TEAM_MEMBER: "The projects and tasks they're assigned",
+};
+
 export const PERMISSIONS = [
   "dashboard.view",
   "lead.view",
