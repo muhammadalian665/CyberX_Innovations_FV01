@@ -4,6 +4,7 @@ import { audit } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { can, ROLES, type Permission } from "@/lib/rbac";
+import { cleanNoteBody } from "@/modules/activity/feed";
 import type { SessionUser } from "@/modules/auth/session";
 
 /**
@@ -11,8 +12,6 @@ import type { SessionUser } from "@/modules/auth/session";
  * checks the permission itself, records an activity on the lead and writes
  * the audit log, so callers can't skip any of it.
  */
-
-export const NOTE_MAX_LENGTH = 5000;
 
 /** Roles whose members work on leads, and so can be assigned one. */
 export const LEAD_ROLES = ROLES.filter((role) => can(role, "lead.view"));
@@ -112,14 +111,7 @@ export async function assignLead(
 
 export async function addLeadNote(actor: SessionUser, leadId: string, body: string): Promise<string> {
   assertCan(actor, "lead.update");
-  const text = body.trim();
-  if (!text) throw new AppError("VALIDATION", "Write something before saving the note.");
-  if (text.length > NOTE_MAX_LENGTH) {
-    throw new AppError(
-      "VALIDATION",
-      `Keep notes under ${NOTE_MAX_LENGTH.toLocaleString("en-GB")} characters.`,
-    );
-  }
+  const text = cleanNoteBody(body);
   const lead = await db.lead.findFirst({ where: { id: leadId, archivedAt: null }, select: { id: true } });
   if (!lead) throw leadGone();
 

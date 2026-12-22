@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BreadcrumbItem, Breadcrumbs } from "@astryxdesign/core/Breadcrumbs";
+import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -12,15 +13,17 @@ import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList"
 import { Skeleton } from "@astryxdesign/core/Skeleton";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { ActivityFeed } from "@/components/admin/activity-feed";
 import { LeadStatusLabel } from "@/components/admin/lead-status";
 import { NoAccess } from "@/components/admin/no-access";
-import type { LeadStatus } from "@/generated/prisma/enums";
+import { NoteForm } from "@/components/admin/note-form";
 import { formatDateTime } from "@/lib/format";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/modules/auth/dal";
-import { DOMAIN_LABELS, LEAD_SOURCE_LABELS, LEAD_STATUS_LABELS } from "@/modules/leads/labels";
-import { getLeadDetail, listAssignableUsers, type LeadFeedItem } from "@/modules/leads/queries";
-import { ArchiveLeadButton, LeadAssigneeControl, LeadNoteForm, LeadStatusControl } from "./lead-controls";
+import { DOMAIN_LABELS, LEAD_SOURCE_LABELS } from "@/modules/leads/labels";
+import { getLeadDetail, listAssignableUsers } from "@/modules/leads/queries";
+import { addNoteToLead } from "../actions";
+import { ArchiveLeadButton, LeadAssigneeControl, LeadStatusControl } from "./lead-controls";
 
 export const metadata: Metadata = { title: "Lead" };
 
@@ -42,7 +45,9 @@ async function LeadView({ params }: { params: PageProps<"/admin/leads/[id]">["pa
 
   const canUpdate = can(user.role, "lead.update");
   const canAssign = can(user.role, "lead.assign");
+  const canConvert = can(user.role, "lead.convert") && can(user.role, "client.create");
   const assignable = canAssign ? await listAssignableUsers(user) : [];
+  const client = lead.convertedClient;
   const notGiven = (
     <Text color="secondary" type="supporting">
       Not given
@@ -94,8 +99,8 @@ async function LeadView({ params }: { params: PageProps<"/admin/leads/[id]">["pa
           <Card padding={6}>
             <VStack gap={5}>
               <Heading level={2}>Notes and activity</Heading>
-              {canUpdate && <LeadNoteForm leadId={lead.id} />}
-              <LeadFeed items={feed} />
+              {canUpdate && <NoteForm save={addNoteToLead.bind(null, lead.id)} />}
+              <ActivityFeed items={feed} />
             </VStack>
           </Card>
         </VStack>
@@ -116,63 +121,32 @@ async function LeadView({ params }: { params: PageProps<"/admin/leads/[id]">["pa
               options={assignable}
               canChange={canAssign}
             />
-            {can(user.role, "lead.archive") && (
-              <>
-                <Divider />
-                <ArchiveLeadButton leadId={lead.id} />
-              </>
+            <Divider />
+            {client ? (
+              <VStack gap={1}>
+                <Text type="supporting" color="secondary">
+                  Converted to client
+                </Text>
+                {client.archivedAt ? (
+                  <Text>{client.companyName} (archived)</Text>
+                ) : (
+                  <Link href={`/admin/clients/${client.id}`}>{client.companyName}</Link>
+                )}
+              </VStack>
+            ) : (
+              canConvert && (
+                <Button
+                  href={`/admin/leads/${lead.id}/convert`}
+                  label="Convert to client"
+                  variant="primary"
+                  width="100%"
+                />
+              )
             )}
+            {can(user.role, "lead.archive") && <ArchiveLeadButton leadId={lead.id} />}
           </VStack>
         </Card>
       </Grid>
-    </VStack>
-  );
-}
-
-function describeActivity(item: Extract<LeadFeedItem, { kind: "activity" }>): string {
-  const who = item.actor ?? "Someone";
-  const data = (item.data ?? {}) as Record<string, unknown>;
-  const status = (value: unknown) => LEAD_STATUS_LABELS[value as LeadStatus] ?? String(value);
-  switch (item.type) {
-    case "lead.created":
-      return "Enquiry received through the website";
-    case "lead.status_changed":
-      return `${who} changed the status from ${status(data.from)} to ${status(data.to)}`;
-    case "lead.assigned":
-      return data.to ? `${who} assigned the lead to ${String(data.toName)}` : `${who} removed the assignee`;
-    case "lead.archived":
-      return `${who} archived the lead`;
-    default:
-      return `${who}: ${item.type}`;
-  }
-}
-
-function LeadFeed({ items }: { items: LeadFeedItem[] }) {
-  if (items.length === 0) {
-    return <Text color="secondary">No notes or activity yet.</Text>;
-  }
-  return (
-    <VStack gap={4}>
-      {items.map((item, i) => (
-        <VStack key={item.id} gap={3}>
-          {i > 0 && <Divider />}
-          {item.kind === "note" ? (
-            <VStack gap={1}>
-              <Text type="supporting" color="secondary">
-                {item.author} added a note · {formatDateTime(item.at)}
-              </Text>
-              <Text className="whitespace-pre-wrap">{item.body}</Text>
-            </VStack>
-          ) : (
-            <VStack gap={1}>
-              <Text>{describeActivity(item)}</Text>
-              <Text type="supporting" color="secondary">
-                {formatDateTime(item.at)}
-              </Text>
-            </VStack>
-          )}
-        </VStack>
-      ))}
     </VStack>
   );
 }

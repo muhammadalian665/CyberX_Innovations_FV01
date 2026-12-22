@@ -4,13 +4,11 @@ import { useState, useTransition } from "react";
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { HStack } from "@astryxdesign/core/HStack";
 import { Selector } from "@astryxdesign/core/Selector";
-import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { LeadStatus } from "@/generated/prisma/enums";
 import { LEAD_STATUS_LABELS } from "@/modules/leads/labels";
-import { addNoteToLead, archiveLeadAndReturn, setLeadAssignee, setLeadStatus } from "../actions";
+import { archiveLeadAndReturn, setLeadAssignee, setLeadStatus } from "../actions";
 
 const statusOptions = Object.entries(LEAD_STATUS_LABELS).map(([value, label]) => ({ value, label }));
 const UNASSIGNED = "unassigned";
@@ -105,49 +103,6 @@ export function LeadAssigneeControl({
       />
       {error && <Banner status="error" title={error} />}
     </VStack>
-  );
-}
-
-export function LeadNoteForm({ leadId }: { leadId: string }) {
-  const [body, setBody] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [isPending, startTransition] = useTransition();
-
-  return (
-    <form
-      aria-label="Add a note"
-      onSubmit={(e) => {
-        e.preventDefault();
-        setError(null);
-        startTransition(async () => {
-          const result = await addNoteToLead(leadId, body);
-          if (result.ok) setBody("");
-          else setError(result.message);
-        });
-      }}
-    >
-      <VStack gap={2}>
-        <TextArea
-          label="Add a note"
-          isLabelHidden
-          value={body}
-          onChange={setBody}
-          rows={3}
-          maxLength={5000}
-          placeholder="Call summary, next steps, anything the team should know"
-        />
-        {error && <Banner status="error" title={error} />}
-        <HStack hAlign="end">
-          <Button
-            type="submit"
-            label="Save note"
-            variant="secondary"
-            isLoading={isPending}
-            isDisabled={!body.trim()}
-          />
-        </HStack>
-      </VStack>
-    </form>
   );
 }
 

@@ -127,7 +127,7 @@ model Lead {
   status            LeadStatus @default(NEW)
   assigneeId        String?
   followUpAt        DateTime?
-  convertedClientId String?    @unique
+  convertedClientId String?
   archivedAt        DateTime?
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
@@ -142,6 +142,7 @@ model Lead {
   @@index([createdAt])
   @@index([assigneeId])
   @@index([email])
+  @@index([convertedClientId])
   @@map("leads")
 }
 
@@ -161,10 +162,11 @@ model Client {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
-  sourceLead Lead?     @relation("LeadConversion")
-  contacts   Contact[]
-  projects   Project[]
-  deals      Deal[]
+  // A returning client can send new enquiries, so several leads may convert to one client.
+  convertedLeads Lead[]    @relation("LeadConversion")
+  contacts       Contact[]
+  projects       Project[]
+  deals          Deal[]
 
   @@index([companyName])
   @@index([status, archivedAt])

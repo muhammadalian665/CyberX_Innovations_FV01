@@ -4,6 +4,7 @@ import type { DomainKey, LeadSource, LeadStatus } from "@/generated/prisma/enums
 import { db } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 import { can, type Permission } from "@/lib/rbac";
+import { loadFeed, type FeedItem } from "@/modules/activity/feed";
 import type { SessionUser } from "@/modules/auth/session";
 import { LEADS_PAGE_SIZE, type LeadFilters } from "./filters";
 import { LEAD_ROLES } from "./manage";
@@ -109,10 +110,6 @@ export async function listLeads(actor: SessionUser, filters: LeadFilters) {
   };
 }
 
-export type LeadFeedItem =
-  | { kind: "note"; id: string; at: Date; author: string; body: string }
-  | { kind: "activity"; id: string; at: Date; actor: string | null; type: string; data: Prisma.JsonValue };
-
 export type LeadDetail = {
   lead: {
     id: string;
@@ -127,8 +124,9 @@ export type LeadDetail = {
     status: LeadStatus;
     createdAt: Date;
     assignee: { id: string; name: string } | null;
+    convertedClient: { id: string; companyName: string; archivedAt: Date | null } | null;
   };
-  feed: LeadFeedItem[];
+  feed: FeedItem[];
 };
 
 /** One lead with its notes and history, newest first; null when it doesn't exist or is archived. */
@@ -149,45 +147,11 @@ export async function getLeadDetail(actor: SessionUser, id: string): Promise<Lea
       status: true,
       createdAt: true,
       assignee: { select: { id: true, name: true } },
+      convertedClient: { select: { id: true, companyName: true, archivedAt: true } },
     },
   });
   if (!lead) return null;
-
-  const subject = { subjectType: "LEAD" as const, subjectId: id };
-  const [notes, activities] = await Promise.all([
-    db.note.findMany({
-      where: subject,
-      orderBy: { createdAt: "desc" },
-      take: 200,
-      select: { id: true, body: true, createdAt: true, author: { select: { name: true } } },
-    }),
-    db.activity.findMany({
-      where: subject,
-      orderBy: { createdAt: "desc" },
-      take: 200,
-      select: { id: true, type: true, data: true, createdAt: true, actor: { select: { name: true } } },
-    }),
-  ]);
-
-  const feed: LeadFeedItem[] = [
-    ...notes.map((n) => ({
-      kind: "note" as const,
-      id: n.id,
-      at: n.createdAt,
-      author: n.author.name,
-      body: n.body,
-    })),
-    ...activities.map((a) => ({
-      kind: "activity" as const,
-      id: a.id,
-      at: a.createdAt,
-      actor: a.actor?.name ?? null,
-      type: a.type,
-      data: a.data,
-    })),
-  ].sort((a, b) => b.at.getTime() - a.at.getTime());
-
-  return { lead, feed };
+  return { lead, feed: await loadFeed("LEAD", id) };
 }
 
 /** Active team members a lead can be assigned to. */
