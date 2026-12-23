@@ -1,10 +1,17 @@
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import type { ClientStatus, LeadStatus, ProjectStatus, TaskStatus } from "@/generated/prisma/enums";
+import type {
+  ClientStatus,
+  DealStage,
+  LeadStatus,
+  ProjectStatus,
+  TaskStatus,
+} from "@/generated/prisma/enums";
 import { formatDateTime } from "@/lib/format";
 import type { FeedItem } from "@/modules/activity/feed";
 import { CLIENT_STATUS_LABELS } from "@/modules/clients/labels";
+import { DEAL_STAGE_LABELS, formatMoney } from "@/modules/deals/labels";
 import { LEAD_STATUS_LABELS } from "@/modules/leads/labels";
 import { PROJECT_STATUS_LABELS, TASK_STATUS_LABELS } from "@/modules/projects/labels";
 
@@ -19,6 +26,7 @@ function describe(item: ActivityItem): string {
   const projectStatus = (key: string) => PROJECT_STATUS_LABELS[data[key] as ProjectStatus] ?? text(key);
   const taskStatus = (key: string) => TASK_STATUS_LABELS[data[key] as TaskStatus] ?? text(key);
   const clientStatus = (key: string) => CLIENT_STATUS_LABELS[data[key] as ClientStatus] ?? text(key);
+  const dealStage = (key: string) => DEAL_STAGE_LABELS[data[key] as DealStage] ?? text(key);
 
   switch (item.type) {
     case "lead.created":
@@ -77,6 +85,20 @@ function describe(item: ActivityItem): string {
       return `${who} removed the task ${text("title")}`;
     case "project.archived":
       return `${who} archived the project`;
+    case "deal.created":
+      return `${who} opened the deal, estimated at ${formatMoney(text("estimatedValue"), text("currency"))}`;
+    case "deal.updated":
+      return `${who} updated the deal's details`;
+    case "deal.stage_changed":
+      return `${who} moved the deal from ${dealStage("from")} to ${dealStage("to")}`;
+    case "deal.won":
+      return `${who} marked the deal as won at ${formatMoney(text("wonValue"), text("currency"))}`;
+    case "deal.lost":
+      return data.reason
+        ? `${who} marked the deal as lost: ${text("reason")}`
+        : `${who} marked the deal as lost`;
+    case "deal.archived":
+      return `${who} archived the deal`;
     default:
       return `${who}: ${item.type}`;
   }

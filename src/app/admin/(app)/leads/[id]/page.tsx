@@ -20,8 +20,10 @@ import { NoteForm } from "@/components/admin/note-form";
 import { formatDateTime } from "@/lib/format";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/modules/auth/dal";
+import { listLinkedDeals } from "@/modules/deals/queries";
 import { DOMAIN_LABELS, LEAD_SOURCE_LABELS } from "@/modules/leads/labels";
 import { getLeadDetail, listAssignableUsers } from "@/modules/leads/queries";
+import { LinkedDeals } from "../../deals/linked-deals";
 import { addNoteToLead } from "../actions";
 import { ArchiveLeadButton, LeadAssigneeControl, LeadStatusControl } from "./lead-controls";
 
@@ -48,6 +50,10 @@ async function LeadView({ params }: { params: PageProps<"/admin/leads/[id]">["pa
   const canConvert = can(user.role, "lead.convert") && can(user.role, "client.create");
   const assignable = canAssign ? await listAssignableUsers(user) : [];
   const client = lead.convertedClient;
+  const deals = can(user.role, "deal.view") ? await listLinkedDeals(user, { leadId: lead.id }) : null;
+  const newDealHref = can(user.role, "deal.create")
+    ? `/admin/deals/new?lead=${lead.id}${client && !client.archivedAt ? `&client=${client.id}` : ""}`
+    : null;
   const notGiven = (
     <Text color="secondary" type="supporting">
       Not given
@@ -94,6 +100,10 @@ async function LeadView({ params }: { params: PageProps<"/admin/leads/[id]">["pa
               </MetadataList>
             </VStack>
           </Card>
+
+          {deals && (
+            <LinkedDeals deals={deals} newHref={newDealHref} empty="No deals for this enquiry yet." />
+          )}
 
           <Card padding={6}>
             <VStack gap={5}>

@@ -46,6 +46,7 @@ const newProject = (memberIds: string[] = []) => createProject(people.pm, { ...p
 beforeEach(async () => {
   await db.note.deleteMany();
   await db.activity.deleteMany();
+  await db.deal.deleteMany();
   await db.project.deleteMany();
   await db.lead.deleteMany();
   await db.client.deleteMany();
@@ -63,6 +64,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
+  await db.deal.deleteMany();
   await db.project.deleteMany();
   await db.client.deleteMany();
   await db.$disconnect();

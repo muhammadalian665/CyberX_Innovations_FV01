@@ -19,8 +19,10 @@ import { formatDate, formatDay } from "@/lib/format";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/modules/auth/dal";
 import { getClientDetail } from "@/modules/clients/queries";
+import { listLinkedDeals } from "@/modules/deals/queries";
 import { listClientProjects } from "@/modules/projects/queries";
 import { ProjectStatusLabel } from "../../projects/projects-list";
+import { LinkedDeals } from "../../deals/linked-deals";
 import { addNoteToClient } from "../actions";
 import { ClientStatusLabel } from "../clients-list";
 import {
@@ -49,7 +51,10 @@ async function ClientView({ params }: { params: PageProps<"/admin/clients/[id]">
   const { client, feed } = detail;
   const canEdit = can(user.role, "client.update");
   const canSeeLeads = can(user.role, "lead.view");
-  const projects = can(user.role, "project.view") ? await listClientProjects(user, client.id) : null;
+  const [projects, deals] = await Promise.all([
+    can(user.role, "project.view") ? listClientProjects(user, client.id) : null,
+    can(user.role, "deal.view") ? listLinkedDeals(user, { clientId: client.id }) : null,
+  ]);
 
   return (
     <VStack gap={6}>
@@ -85,6 +90,14 @@ async function ClientView({ params }: { params: PageProps<"/admin/clients/[id]">
               <ContactsPanel clientId={client.id} contacts={client.contacts} canEdit={canEdit} />
             </VStack>
           </Card>
+
+          {deals && (
+            <LinkedDeals
+              deals={deals}
+              newHref={can(user.role, "deal.create") ? `/admin/deals/new?client=${client.id}` : null}
+              empty="No deals with this client yet."
+            />
+          )}
 
           {projects && (
             <Card padding={6}>

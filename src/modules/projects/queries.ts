@@ -139,7 +139,7 @@ export async function getMyWork(actor: SessionUser) {
         status: { in: [...OPEN_PROJECT_STATUSES] },
         members: { some: { userId: actor.id } },
       },
-      orderBy: { dueDate: { sort: "asc", nulls: "last" } },
+      orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { updatedAt: "desc" }],
       take: 10,
       select: {
         id: true,

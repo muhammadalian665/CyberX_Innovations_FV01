@@ -14,6 +14,8 @@ export const site = {
   contactEmail: "hello@cyberxinnovations.tech",
   // EDITABLE: the team's time zone, used for dates shown in the CRM.
   timeZone: "Asia/Karachi",
+  // EDITABLE: currencies deals can be priced in; the first is the default.
+  currencies: ["USD", "PKR", "GBP", "EUR", "AED"],
 } as const;
 
 export type DomainSlug = "development" | "growth-sales" | "marketing";

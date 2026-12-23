@@ -54,7 +54,8 @@ async function makeLead(email = "zara@harbourfoods.example") {
 beforeEach(async () => {
   await db.note.deleteMany();
   await db.activity.deleteMany();
-  await db.project.deleteMany(); // projects block deleting their clients
+  await db.deal.deleteMany(); // deals and projects block deleting their clients
+  await db.project.deleteMany();
   await db.lead.deleteMany();
   await db.client.deleteMany();
   await db.userToken.deleteMany();
