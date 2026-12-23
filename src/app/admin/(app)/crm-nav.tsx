@@ -9,6 +9,7 @@ import { SideNav, SideNavHeading, SideNavItem, SideNavSection } from "@astryxdes
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import {
+  BriefcaseIcon,
   BuildingOffice2Icon,
   GlobeAltIcon,
   HomeIcon,
@@ -65,6 +66,14 @@ function WorkspaceItems({ userPromise }: { userPromise: Promise<SessionUser | nu
           href="/admin/clients"
           icon={BuildingOffice2Icon}
           isSelected={isIn("/admin/clients")}
+        />
+      )}
+      {user && can(user.role, "project.view") && (
+        <SideNavItem
+          label="Projects"
+          href="/admin/projects"
+          icon={BriefcaseIcon}
+          isSelected={isIn("/admin/projects")}
         />
       )}
       {user && can(user.role, "user.manage") && (

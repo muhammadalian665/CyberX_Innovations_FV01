@@ -1,11 +1,12 @@
 import { Divider } from "@astryxdesign/core/Divider";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import type { ClientStatus, LeadStatus } from "@/generated/prisma/enums";
+import type { ClientStatus, LeadStatus, ProjectStatus, TaskStatus } from "@/generated/prisma/enums";
 import { formatDateTime } from "@/lib/format";
 import type { FeedItem } from "@/modules/activity/feed";
 import { CLIENT_STATUS_LABELS } from "@/modules/clients/labels";
 import { LEAD_STATUS_LABELS } from "@/modules/leads/labels";
+import { PROJECT_STATUS_LABELS, TASK_STATUS_LABELS } from "@/modules/projects/labels";
 
 type ActivityItem = Extract<FeedItem, { kind: "activity" }>;
 
@@ -15,6 +16,8 @@ function describe(item: ActivityItem): string {
   const data = (item.data ?? {}) as Record<string, unknown>;
   const text = (key: string) => String(data[key] ?? "");
   const leadStatus = (key: string) => LEAD_STATUS_LABELS[data[key] as LeadStatus] ?? text(key);
+  const projectStatus = (key: string) => PROJECT_STATUS_LABELS[data[key] as ProjectStatus] ?? text(key);
+  const taskStatus = (key: string) => TASK_STATUS_LABELS[data[key] as TaskStatus] ?? text(key);
   const clientStatus = (key: string) => CLIENT_STATUS_LABELS[data[key] as ClientStatus] ?? text(key);
 
   switch (item.type) {
@@ -48,6 +51,32 @@ function describe(item: ActivityItem): string {
       return `${who} made ${text("name")} the primary contact`;
     case "client.archived":
       return `${who} archived the client`;
+    case "project.created":
+      return `${who} created the project`;
+    case "project.updated":
+      return `${who} updated the project's details`;
+    case "project.status_changed":
+      return `${who} changed the status from ${projectStatus("from")} to ${projectStatus("to")}`;
+    case "project.member_added":
+      return `${who} added ${text("name")} to the team`;
+    case "project.member_removed":
+      return `${who} removed ${text("name")} from the team`;
+    case "project.milestone_added":
+      return `${who} added the milestone ${text("title")}`;
+    case "project.milestone_completed":
+      return `${who} completed the milestone ${text("title")}`;
+    case "project.milestone_reopened":
+      return `${who} reopened the milestone ${text("title")}`;
+    case "project.milestone_removed":
+      return `${who} removed the milestone ${text("title")}`;
+    case "project.task_added":
+      return `${who} added the task ${text("title")}`;
+    case "project.task_status_changed":
+      return `${who} moved ${text("title")} from ${taskStatus("from")} to ${taskStatus("to")}`;
+    case "project.task_removed":
+      return `${who} removed the task ${text("title")}`;
+    case "project.archived":
+      return `${who} archived the project`;
     default:
       return `${who}: ${item.type}`;
   }

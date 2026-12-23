@@ -21,6 +21,8 @@ async function insertLead() {
 
 test.describe("CRM leads", () => {
   test.skip(!HAS_ADMIN, "Needs SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD, seeded with npm run db:seed");
+  // Whole CRM journeys: each step keeps its own timeout, the journey gets a minute.
+  test.setTimeout(60_000);
 
   test("find a lead, work it through the pipeline, then archive it", async ({ page }) => {
     const lead = await insertLead();

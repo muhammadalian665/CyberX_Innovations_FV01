@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { BreadcrumbItem, Breadcrumbs } from "@astryxdesign/core/Breadcrumbs";
+import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -14,10 +15,12 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { ActivityFeed } from "@/components/admin/activity-feed";
 import { NoAccess } from "@/components/admin/no-access";
 import { NoteForm } from "@/components/admin/note-form";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDay } from "@/lib/format";
 import { can } from "@/lib/rbac";
 import { requireUser } from "@/modules/auth/dal";
 import { getClientDetail } from "@/modules/clients/queries";
+import { listClientProjects } from "@/modules/projects/queries";
+import { ProjectStatusLabel } from "../../projects/projects-list";
 import { addNoteToClient } from "../actions";
 import { ClientStatusLabel } from "../clients-list";
 import {
@@ -46,6 +49,7 @@ async function ClientView({ params }: { params: PageProps<"/admin/clients/[id]">
   const { client, feed } = detail;
   const canEdit = can(user.role, "client.update");
   const canSeeLeads = can(user.role, "lead.view");
+  const projects = can(user.role, "project.view") ? await listClientProjects(user, client.id) : null;
 
   return (
     <VStack gap={6}>
@@ -81,6 +85,39 @@ async function ClientView({ params }: { params: PageProps<"/admin/clients/[id]">
               <ContactsPanel clientId={client.id} contacts={client.contacts} canEdit={canEdit} />
             </VStack>
           </Card>
+
+          {projects && (
+            <Card padding={6}>
+              <VStack gap={4}>
+                <HStack gap={3} hAlign="between" vAlign="center">
+                  <Heading level={2}>Projects</Heading>
+                  {can(user.role, "project.create") && (
+                    <Button
+                      href={`/admin/projects/new?client=${client.id}`}
+                      label="New project"
+                      variant="secondary"
+                    />
+                  )}
+                </HStack>
+                {projects.length === 0 && <Text color="secondary">No projects for this client yet.</Text>}
+                {projects.map((p, i) => (
+                  <VStack key={p.id} gap={3}>
+                    {i > 0 && <Divider />}
+                    <HStack gap={3} hAlign="between" vAlign="center" wrap="wrap">
+                      <VStack gap={0.5}>
+                        <Link href={`/admin/projects/${p.id}`}>{p.name}</Link>
+                        <Text type="supporting" color="secondary">
+                          {p.dueDate ? `Due ${formatDay(p.dueDate)}, ` : ""}
+                          {p.progress}% of tasks done
+                        </Text>
+                      </VStack>
+                      <ProjectStatusLabel status={p.status} />
+                    </HStack>
+                  </VStack>
+                ))}
+              </VStack>
+            </Card>
+          )}
 
           <Card padding={6}>
             <VStack gap={5}>

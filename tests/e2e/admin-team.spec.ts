@@ -3,6 +3,8 @@ import { HAS_ADMIN, openPage, setFreshClientIp, signInAsAdmin, submitSignIn } fr
 
 test.describe("CRM team", () => {
   test.skip(!HAS_ADMIN, "Needs SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD, seeded with npm run db:seed");
+  // Whole CRM journeys: each step keeps its own timeout, the journey gets a minute.
+  test.setTimeout(60_000);
 
   test("invite a sales manager, who sets a password, signs in, and is locked out once deactivated", async ({
     page,

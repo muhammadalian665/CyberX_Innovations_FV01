@@ -5,6 +5,8 @@ const uniqueTag = () => `${Date.now().toString(36)}${Math.random().toString(36).
 
 test.describe("CRM clients", () => {
   test.skip(!HAS_ADMIN, "Needs SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD, seeded with npm run db:seed");
+  // Whole CRM journeys: each step keeps its own timeout, the journey gets a minute.
+  test.setTimeout(60_000);
 
   test("convert a lead into a client, then work with its contacts, details and notes", async ({ page }) => {
     const tag = uniqueTag();
