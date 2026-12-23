@@ -1,162 +1,110 @@
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
-import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
-import { List, ListItem } from "@astryxdesign/core/List";
+import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
-import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Band } from "@/components/site/band";
 import { ContactCta } from "@/components/site/contact-cta";
-import { HeroPreview } from "@/components/site/hero-preview";
-import { SiteIcon, type SiteIconName } from "@/components/site/site-icon";
 import { OrganizationJsonLd } from "@/components/site/structured-data";
 import { domains } from "@/config/site";
 import { differentiators, hero, process, technologies } from "@/content/home";
 import { serviceAreas } from "@/content/services";
 
-const whyIcons: SiteIconName[] = ["team", "shield", "document", "key"];
+/** Lower-cases a list item mid-sentence, leaving acronyms such as SaaS, CRM and SEO as they are. */
+const sentenceCase = (t: string) => (/^[A-Z][a-z]/.test(t) ? t[0]!.toLowerCase() + t.slice(1) : t);
 
 export default function HomePage() {
   return (
     <>
       <OrganizationJsonLd />
       <Hero />
-      <Technologies />
-      <Services />
-      <WhyUs />
       <Process />
+      <Principles />
       <ContactCta />
     </>
   );
 }
 
+/**
+ * The page's one bold moment: the three practices as verbs, set large in the
+ * expanded cut, each row leading to its practice.
+ */
 function Hero() {
   return (
-    <Band padding={10}>
-      <Grid columns={{ minWidth: 380, max: 2, repeat: "fit" }} gap={10} align="center">
-        <VStack gap={6}>
-          <HStack gap={2} wrap="wrap">
-            {domains.map((d) => (
-              <Token key={d.slug} label={d.name} href={`/services/${d.slug}`} size="sm" />
-            ))}
-          </HStack>
-          <Heading level={1} type="display-1" textWrap="balance">
+    <Band tone="brand" padding={10}>
+      <VStack gap={10}>
+        <VStack gap={5} maxWidth={760}>
+          <Heading level={1} type="display-2" textWrap="balance">
             {hero.headline}
           </Heading>
           <Text type="large" color="secondary" textWrap="pretty">
             {hero.sub}
           </Text>
-          <HStack gap={3} wrap="wrap">
-            <Button href="/contact" label="Start a project" variant="primary" size="lg" />
-            <Button href="/services" label="View our services" variant="secondary" size="lg" />
-          </HStack>
         </VStack>
-        <HeroPreview />
-      </Grid>
-    </Band>
-  );
-}
 
-function Technologies() {
-  return (
-    <Band variant="muted" padding={6} dividers={["top", "bottom"]}>
-      <VStack gap={4}>
-        <Text type="label" color="secondary">
-          Technologies and platforms we work with
-        </Text>
-        <HStack gap={2} wrap="wrap">
-          {technologies.map((t) => (
-            <Token key={t} label={t} />
-          ))}
+        <VStack gap={0}>
+          <Divider />
+          {serviceAreas.map((area) => {
+            const verb = domains.find((d) => d.slug === area.slug)?.short ?? area.name;
+            return (
+              <VStack key={area.slug} gap={0}>
+                <Grid columns={{ minWidth: 280, max: 2, repeat: "fit" }} gap={4} align="center">
+                  <VStack paddingBlock={5}>
+                    <Text type="display-1">{verb}</Text>
+                  </VStack>
+                  <VStack gap={1} paddingBlock={5}>
+                    <Link href={`/services/${area.slug}`}>{area.name}</Link>
+                    <Text color="secondary" textWrap="pretty">
+                      {area.offerings
+                        .slice(0, 4)
+                        .map((o, i) => (i > 0 ? sentenceCase(o.title) : o.title))
+                        .join(", ")}
+                      .
+                    </Text>
+                  </VStack>
+                </Grid>
+                <Divider />
+              </VStack>
+            );
+          })}
+        </VStack>
+
+        <HStack>
+          <Button href="/contact" label="Start a project" variant="primary" size="lg" />
         </HStack>
       </VStack>
     </Band>
   );
 }
 
-function Services() {
-  return (
-    <Band tone="light">
-      <VStack gap={8}>
-        <VStack gap={3} maxWidth={720}>
-          <Text type="label" color="accent">
-            Services
-          </Text>
-          <Heading level={2} type="display-2">
-            Three practices, one team
-          </Heading>
-          <Text type="large" color="secondary">
-            We build the product, help you sell it, and bring the right customers to it.
-          </Text>
-        </VStack>
-        <Grid columns={{ minWidth: 300, max: 3, repeat: "fit" }} gap={4}>
-          {serviceAreas.map((area) => (
-            <ClickableCard
-              key={area.slug}
-              label={`${area.name} services`}
-              href={`/services/${area.slug}`}
-              padding={6}
-              elevation="low"
-            >
-              <VStack gap={4}>
-                <SiteIcon name={area.slug} size="lg" />
-                <VStack gap={2}>
-                  <Heading level={3}>{area.name}</Heading>
-                  <Text color="secondary">{area.summary}</Text>
-                </VStack>
-                <Divider />
-                <List density="compact" edge="flush">
-                  {area.offerings.slice(0, 5).map((o) => (
-                    <ListItem
-                      key={o.title}
-                      label={o.title}
-                      startContent={<SiteIcon name="check" size="sm" />}
-                    />
-                  ))}
-                </List>
-                <Text color="accent" weight="semibold">
-                  Explore {area.name.toLowerCase()} →
-                </Text>
-              </VStack>
-            </ClickableCard>
-          ))}
-        </Grid>
-      </VStack>
-    </Band>
-  );
-}
-
-function WhyUs() {
+/** A real sequence, so it is numbered: from the first call to support after launch. */
+function Process() {
   return (
     <Band>
       <VStack gap={8}>
-        <Grid columns={{ minWidth: 320, max: 2, repeat: "fit" }} gap={8} align="end">
-          <VStack gap={3}>
-            <Text type="label" color="accent">
-              Why CyberX
-            </Text>
-            <Heading level={2} type="display-2">
-              One partner instead of three agencies
-            </Heading>
-          </VStack>
-          <Text type="large" color="secondary">
-            Most businesses hire a developer, a sales consultant and a marketing agency separately, then spend
-            months getting them to agree. We bring all three under one roof.
+        <VStack gap={3} maxWidth={720}>
+          <Heading level={2} type="display-3">
+            How a project runs
+          </Heading>
+          <Text type="large" color="secondary" textWrap="pretty">
+            The same five steps for software, sales and marketing work, so you always know what happens next.
           </Text>
-        </Grid>
-        <Grid columns={{ minWidth: 240, max: 4, repeat: "fit" }} gap={4}>
-          {differentiators.map((d, i) => (
-            <Card key={d.title} padding={5} variant="muted">
-              <VStack gap={3}>
-                <SiteIcon name={whyIcons[i]} size="lg" />
-                <Heading level={3}>{d.title}</Heading>
-                <Text color="secondary">{d.body}</Text>
-              </VStack>
-            </Card>
+        </VStack>
+        <Grid columns={{ minWidth: 190, max: 5, repeat: "fit" }} gap={6}>
+          {process.map((step, i) => (
+            <VStack key={step.title} gap={3}>
+              <Divider />
+              <Text type="large" weight="semibold" color="accent" hasTabularNumbers>
+                {i + 1}
+              </Text>
+              <Heading level={3}>{step.title}</Heading>
+              <Text color="secondary" textWrap="pretty">
+                {step.body}
+              </Text>
+            </VStack>
           ))}
         </Grid>
       </VStack>
@@ -164,32 +112,34 @@ function WhyUs() {
   );
 }
 
-function Process() {
+function Principles() {
   return (
-    <Band tone="light">
-      <VStack gap={8}>
-        <VStack gap={3} maxWidth={720}>
-          <Text type="label" color="accent">
-            How we work
-          </Text>
-          <Heading level={2} type="display-2">
-            A clear path from first call to launch
+    <Band variant="section" dividers={["top", "bottom"]}>
+      <Grid columns={{ minWidth: 320, max: 2, repeat: "fit" }} gap={10} align="start">
+        <VStack gap={4}>
+          <Heading level={2} type="display-3" textWrap="balance">
+            One partner instead of three agencies
           </Heading>
+          <Text color="secondary" textWrap="pretty">
+            Most businesses hire a developer, a sales consultant and a marketing agency separately, then spend
+            months getting them to agree. We do all three, and hold ourselves to a few rules.
+          </Text>
+          <Text type="supporting" color="secondary" textWrap="pretty">
+            Tools we work with include {technologies.slice(0, -1).join(", ")} and {technologies.at(-1)}.
+          </Text>
         </VStack>
-        <Grid columns={{ minWidth: 200, max: 5, repeat: "fit" }} gap={4}>
-          {process.map((p, i) => (
-            <Card key={p.title} padding={5} elevation="low">
-              <VStack gap={3}>
-                <Text type="display-3" color="accent" hasTabularNumbers>
-                  {String(i + 1).padStart(2, "0")}
-                </Text>
-                <Heading level={3}>{p.title}</Heading>
-                <Text color="secondary">{p.body}</Text>
-              </VStack>
-            </Card>
+        <VStack gap={0}>
+          {differentiators.map((d, i) => (
+            <VStack key={d.title} gap={2} paddingBlock={4}>
+              {i > 0 && <Divider />}
+              <Heading level={3}>{d.title}</Heading>
+              <Text color="secondary" textWrap="pretty">
+                {d.body}
+              </Text>
+            </VStack>
           ))}
-        </Grid>
-      </VStack>
+        </VStack>
+      </Grid>
     </Band>
   );
 }

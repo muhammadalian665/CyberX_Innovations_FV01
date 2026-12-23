@@ -23,9 +23,6 @@ export function LegalPage({
     <Band>
       <VStack gap={8} maxWidth={760}>
         <VStack gap={3}>
-          <Text type="label" color="accent">
-            Legal
-          </Text>
           <Heading level={1} type="display-2">
             {title}
           </Heading>

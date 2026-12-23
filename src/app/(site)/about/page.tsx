@@ -29,9 +29,6 @@ export default function AboutPage() {
     <>
       <Band>
         <VStack gap={4} maxWidth={760}>
-          <Text type="label" color="accent">
-            About
-          </Text>
           <Heading level={1} type="display-1" textWrap="balance">
             One team for building, selling and marketing
           </Heading>
@@ -43,12 +40,9 @@ export default function AboutPage() {
         </VStack>
       </Band>
 
-      <Band tone="light">
+      <Band variant="section" dividers={["top", "bottom"]}>
         <VStack gap={8}>
           <VStack gap={3} maxWidth={720}>
-            <Text type="label" color="accent">
-              How we operate
-            </Text>
             <Heading level={2} type="display-2">
               Principles we hold ourselves to
             </Heading>
@@ -72,9 +66,6 @@ export default function AboutPage() {
       <Band>
         <Grid columns={{ minWidth: 320, max: 2, repeat: "fit" }} gap={10} align="start">
           <VStack gap={3}>
-            <Text type="label" color="accent">
-              What we do
-            </Text>
             <Heading level={2} type="display-2">
               Three practices that work as one
             </Heading>
@@ -97,12 +88,9 @@ export default function AboutPage() {
         </Grid>
       </Band>
 
-      <Band tone="light">
+      <Band variant="section" dividers={["top", "bottom"]}>
         <VStack gap={8}>
           <VStack gap={3} maxWidth={720}>
-            <Text type="label" color="accent">
-              How we work
-            </Text>
             <Heading level={2} type="display-2">
               From first call to ongoing support
             </Heading>

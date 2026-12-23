@@ -101,7 +101,7 @@ export function LeadsTable({ rows, isFiltered }: { rows: LeadRow[]; isFiltered: 
             <VStack gap={0.5}>
               <Link href={`/admin/leads/${row.id}`}>{row.name}</Link>
               <Text type="supporting" color="secondary">
-                {row.company ? `${row.company} · ${row.email}` : row.email}
+                {row.company ? `${row.company}, ${row.email}` : row.email}
               </Text>
             </VStack>
           ),

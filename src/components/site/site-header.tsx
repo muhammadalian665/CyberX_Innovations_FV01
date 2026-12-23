@@ -14,7 +14,7 @@ import {
 } from "@astryxdesign/core/TopNav";
 import { ChartBarIcon, CodeBracketIcon, MegaphoneIcon, Squares2X2Icon } from "@heroicons/react/24/outline";
 import { domains } from "@/config/site";
-import logoWhite from "../../../public/brand/logo-white.png";
+import logoBlue from "../../../public/brand/logo-blue.png";
 
 const domainIcons = {
   development: <CodeBracketIcon />,
@@ -44,7 +44,7 @@ export function SiteHeader() {
               <TopNavHeading
                 headingHref="/"
                 logoLabel="CyberX Innovations home"
-                logo={<Image src={logoWhite} alt="" height={30} priority />}
+                logo={<Image src={logoBlue} alt="" height={30} priority />}
               />
             }
             startContent={

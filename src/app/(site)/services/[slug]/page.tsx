@@ -49,12 +49,6 @@ export default async function ServiceAreaPage({ params }: PageProps<"/services/[
         <Grid columns={{ minWidth: 320, max: 2, repeat: "fit" }} gap={10} align="start">
           <VStack gap={10}>
             <VStack gap={4}>
-              <HStack gap={3} vAlign="center">
-                <SiteIcon name={area.slug} size="lg" />
-                <Text type="label" color="accent">
-                  {area.name}
-                </Text>
-              </HStack>
               <Heading level={1} type="display-1" textWrap="balance">
                 {area.title}
               </Heading>

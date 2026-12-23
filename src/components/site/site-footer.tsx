@@ -30,7 +30,7 @@ const columns = [
 export function SiteFooter() {
   return (
     <footer>
-      <Band variant="muted" padding={8} dividers={["top"]}>
+      <Band tone="brand" padding={8} dividers={["top"]}>
         <VStack gap={8}>
           <Grid columns={{ minWidth: 180, max: 4, repeat: "fit" }} gap={8}>
             <VStack gap={3}>

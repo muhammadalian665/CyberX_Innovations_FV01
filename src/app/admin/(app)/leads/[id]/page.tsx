@@ -65,9 +65,8 @@ async function LeadView({ params }: { params: PageProps<"/admin/leads/[id]">["pa
         <VStack gap={1}>
           <Heading level={1}>{lead.name}</Heading>
           <Text color="secondary">
-            {[lead.company, LEAD_SOURCE_LABELS[lead.source], `Received ${formatDateTime(lead.createdAt)}`]
-              .filter(Boolean)
-              .join(" · ")}
+            {lead.company ? `${lead.company}, received ` : "Received "}
+            {formatDateTime(lead.createdAt)} from the {LEAD_SOURCE_LABELS[lead.source].toLowerCase()}
           </Text>
         </VStack>
         <LeadStatusLabel status={lead.status} />

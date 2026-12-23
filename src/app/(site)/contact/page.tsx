@@ -38,9 +38,6 @@ export default function ContactPage() {
       <Grid columns={{ minWidth: 340, max: 2, repeat: "fit" }} gap={10} align="start">
         <VStack gap={6}>
           <VStack gap={3}>
-            <Text type="label" color="accent">
-              Contact
-            </Text>
             <Heading level={1} type="display-2">
               Start a project
             </Heading>

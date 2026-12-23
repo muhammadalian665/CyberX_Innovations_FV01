@@ -7,7 +7,7 @@ import { Theme } from "@astryxdesign/core/theme";
 import { VStack } from "@astryxdesign/core/VStack";
 import { defaultThemeSlug, themes } from "@/astryx-themes";
 
-/** App-wide providers: the CyberX theme in dark mode, and Next.js routing for every Astryx link. */
+/** App-wide providers: the CyberX theme on paper (light mode), and Next.js routing for every Astryx link. */
 export function Providers({ children }: { children: ReactNode }) {
   // Parent effects run after every child's, so this marks the moment the whole page is interactive.
   // End-to-end tests wait for it before clicking controls that need JavaScript.
@@ -16,7 +16,7 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode="dark">
+    <Theme theme={themes[defaultThemeSlug]} mode="light">
       <LinkProvider component={NextLink}>
         {/* Paints the theme's page colour behind everything, including content outside AppShell. */}
         <VStack className="min-h-dvh bg-body text-primary">{children}</VStack>
@@ -25,10 +25,10 @@ export function Providers({ children }: { children: ReactNode }) {
   );
 }
 
-/** A light-mode region inside the dark site, used for editorial bands. */
-export function LightTheme({ children }: { children: ReactNode }) {
+/** A brand field: the theme's dark mode, which is the logo's deep ultramarine rather than black. */
+export function BrandTheme({ children }: { children: ReactNode }) {
   return (
-    <Theme theme={themes[defaultThemeSlug]} mode="light">
+    <Theme theme={themes[defaultThemeSlug]} mode="dark">
       {children}
     </Theme>
   );

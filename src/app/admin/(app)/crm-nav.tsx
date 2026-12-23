@@ -85,7 +85,10 @@ function SignedInUser({ userPromise }: { userPromise: Promise<SessionUser | null
         <VStack gap={0.5}>
           <Text weight="semibold">{user.name}</Text>
           <Text type="supporting" color="secondary">
-            {ROLE_LABELS[user.role]} · <Link href="/admin/account">Your account</Link>
+            {ROLE_LABELS[user.role]}
+          </Text>
+          <Text type="supporting">
+            <Link href="/admin/account">Your account</Link>
           </Text>
         </VStack>
       </HStack>

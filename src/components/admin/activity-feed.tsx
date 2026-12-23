@@ -64,7 +64,7 @@ export function ActivityFeed({ items }: { items: FeedItem[] }) {
           {item.kind === "note" ? (
             <VStack gap={1}>
               <Text type="supporting" color="secondary">
-                {item.author} added a note · {formatDateTime(item.at)}
+                {item.author} added a note on {formatDateTime(item.at)}
               </Text>
               <Text className="whitespace-pre-wrap">{item.body}</Text>
             </VStack>
