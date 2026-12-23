@@ -7,6 +7,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Band } from "@/components/site/band";
 import { ContactCta } from "@/components/site/contact-cta";
+import { Photo } from "@/components/site/photo";
 import { SiteIcon, type SiteIconName } from "@/components/site/site-icon";
 import { differentiators, process } from "@/content/home";
 import { serviceAreas } from "@/content/services";
@@ -28,15 +29,18 @@ export default function AboutPage() {
   return (
     <>
       <Band>
-        <VStack gap={4} maxWidth={760}>
-          <Heading level={1} type="display-1" textWrap="balance">
-            One team for building, selling and marketing
-          </Heading>
-          <Text type="large" color="secondary" textWrap="pretty">
-            CyberX Innovations is a technology and growth company. We bring software development, sales and
-            marketing together, so the product you build and the way you sell it are planned by the same
-            people.
-          </Text>
+        <VStack gap={8}>
+          <VStack gap={4} maxWidth={760}>
+            <Heading level={1} type="display-2" textWrap="balance">
+              One team for building, selling and marketing
+            </Heading>
+            <Text type="large" color="secondary" textWrap="pretty">
+              CyberX Innovations is a technology and growth company. We bring software development, sales and
+              marketing together, so the product you build and the way you sell it are planned by the same
+              people.
+            </Text>
+          </VStack>
+          <Photo name="officeLounge" ratio={21 / 9} sizes="100vw" priority />
         </VStack>
       </Band>
 

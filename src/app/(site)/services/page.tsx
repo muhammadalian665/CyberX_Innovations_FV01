@@ -8,7 +8,9 @@ import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Band } from "@/components/site/band";
 import { ContactCta } from "@/components/site/contact-cta";
+import { Photo } from "@/components/site/photo";
 import { domains } from "@/config/site";
+import { practicePhotos } from "@/content/photos";
 import { serviceAreas } from "@/content/services";
 
 export const metadata: Metadata = {
@@ -64,6 +66,7 @@ export default function ServicesPage() {
                       variant="secondary"
                     />
                   </HStack>
+                  <Photo name={practicePhotos[area.slug]} />
                 </VStack>
                 <Grid columns={{ minWidth: 220, max: 2, repeat: "fit" }} gap={6} className="lg:pt-16">
                   {area.offerings.map((o) => (

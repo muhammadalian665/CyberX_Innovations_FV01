@@ -14,8 +14,10 @@ import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Band } from "@/components/site/band";
 import { Faq } from "@/components/site/faq";
+import { Photo } from "@/components/site/photo";
 import { SiteIcon } from "@/components/site/site-icon";
 import { site } from "@/config/site";
+import { practicePhotos } from "@/content/photos";
 import { getServiceArea, serviceAreas } from "@/content/services";
 
 export function generateStaticParams() {
@@ -55,6 +57,7 @@ export default async function ServiceAreaPage({ params }: PageProps<"/services/[
               <Text type="large" color="secondary" textWrap="pretty">
                 {area.intro}
               </Text>
+              <Photo name={practicePhotos[area.slug]} ratio={16 / 9} priority />
             </VStack>
 
             <VStack gap={4}>

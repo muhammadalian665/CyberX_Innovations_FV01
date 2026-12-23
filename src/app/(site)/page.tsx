@@ -7,6 +7,7 @@ import { Link } from "@astryxdesign/core/Link";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { Band } from "@/components/site/band";
+import { Photo } from "@/components/site/photo";
 import { ContactCta } from "@/components/site/contact-cta";
 import { OrganizationJsonLd } from "@/components/site/structured-data";
 import { domains } from "@/config/site";
@@ -14,7 +15,7 @@ import { differentiators, hero, process, technologies } from "@/content/home";
 import { serviceAreas } from "@/content/services";
 
 /** Lower-cases a list item mid-sentence, leaving acronyms such as SaaS, CRM and SEO as they are. */
-const sentenceCase = (t: string) => (/^[A-Z][a-z]/.test(t) ? t[0]!.toLowerCase() + t.slice(1) : t);
+const sentenceCase = (t: string) => (/^[A-Z][a-z]+(\s|$)/.test(t) ? t[0]!.toLowerCase() + t.slice(1) : t);
 
 export default function HomePage() {
   return (
@@ -36,14 +37,17 @@ function Hero() {
   return (
     <Band tone="brand" padding={10}>
       <VStack gap={10}>
-        <VStack gap={5} maxWidth={760}>
-          <Heading level={1} type="display-2" textWrap="balance">
-            {hero.headline}
-          </Heading>
-          <Text type="large" color="secondary" textWrap="pretty">
-            {hero.sub}
-          </Text>
-        </VStack>
+        <Grid columns={{ minWidth: 340, max: 2, repeat: "fit" }} gap={10} align="center">
+          <VStack gap={5}>
+            <Heading level={1} type="display-2" textWrap="balance">
+              {hero.headline}
+            </Heading>
+            <Text type="large" color="secondary" textWrap="pretty">
+              {hero.sub}
+            </Text>
+          </VStack>
+          <Photo name="codeScreen" ratio={4 / 3} priority />
+        </Grid>
 
         <VStack gap={0}>
           <Divider />
@@ -127,6 +131,7 @@ function Principles() {
           <Text type="supporting" color="secondary" textWrap="pretty">
             Tools we work with include {technologies.slice(0, -1).join(", ")} and {technologies.at(-1)}.
           </Text>
+          <Photo name="officeLounge" ratio={3 / 2} />
         </VStack>
         <VStack gap={0}>
           {differentiators.map((d, i) => (
