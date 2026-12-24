@@ -11,6 +11,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import {
   BriefcaseIcon,
   BuildingOffice2Icon,
+  ChartBarIcon,
   CurrencyDollarIcon,
   GlobeAltIcon,
   HomeIcon,
@@ -83,6 +84,14 @@ function WorkspaceItems({ userPromise }: { userPromise: Promise<SessionUser | nu
           href="/admin/projects"
           icon={BriefcaseIcon}
           isSelected={isIn("/admin/projects")}
+        />
+      )}
+      {user && can(user.role, "report.view") && (
+        <SideNavItem
+          label="Reports"
+          href="/admin/reports"
+          icon={ChartBarIcon}
+          isSelected={isIn("/admin/reports")}
         />
       )}
       {user && can(user.role, "user.manage") && (
